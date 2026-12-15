@@ -1,0 +1,38 @@
+version: "2"
+
+linters:
+  enable:
+    - errorlint
+    - exhaustive
+    - gocognit
+    - goconst
+    - godot
+    - gosec
+  settings:
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+    exhaustive:
+      default-signifies-exhaustive: false
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+      ignore-tests: true
+    gocognit:
+      min-complexity: 20
+    godot:
+      period: true
+      capital: true
+  exclusions:
+    generated: lax
+    rules:
+      - path: _test\.go
+        linters:
+          - gocognit
+          - gosec
+          - goconst
+
+formatters:
+  enable:
+    - gofumpt

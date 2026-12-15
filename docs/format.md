@@ -2,11 +2,11 @@
 
 The `timeline` command reads a folder of Markdown event files, one file per event, and writes four data files from them: a newest-first list as JSON and as Markdown, one file per ISO week, and an index of the weeks. This page is the contract for all of them, so a repo can write event files that follow it even without the command.
 
-The sample files in [`testdata/samples/`](../testdata/samples/) follow this page, and the tests read them.
+The sample event files in [`testdata/samples/events/`](../testdata/samples/events/) follow this page. The tests build them and compare the result with [`out-codes/`](../testdata/samples/out-codes/), built without display names, and [`out-names/`](../testdata/samples/out-names/), built with [`actors.yaml`](../testdata/samples/actors.yaml).
 
 ## Each event is one Markdown file in the events folder
 
-The command walks the events folder and its subfolders and reads every file that ends in `.md`. It leaves out folders named `archive`, folders whose name starts with a dot, and files named `README.md`, so a repo can keep old events and notes beside the live ones.
+The command walks the events folder and its subfolders and reads every file that ends in `.md`. It leaves out folders named `archive`, folders whose name starts with a dot, and files named `README.md` or `INDEX.md`, so a repo can keep old events and notes beside the live ones.
 
 An event file has an optional front block, a heading, a few labelled lines and then sections:
 
@@ -69,7 +69,7 @@ ANA: Ana Ruiz
 BEN: Ben Okafor
 ```
 
-With that file, the title and the people line show `Ana Ruiz` where the file said `ANA`, while the `actors` list keeps the codes.
+With that file, the title and the people line show `Ana Ruiz` where the file said `ANA`, and a code in brackets after a name drops out, so `Ana Ruiz (ANA)` reads `Ana Ruiz`. The `actors` list keeps the codes either way.
 
 ## Channels come from a short fixed list
 
@@ -87,6 +87,8 @@ The `summary` in the list is that body cut to 320 characters, with `...` at the 
 
 `timeline build --events DIR --out DIR` writes these files and nothing else, and it never changes the event files. The same event files, zone and display names always give the same bytes, so a repo can commit the output and use `timeline build --check` in CI to catch a stale copy.
 
+The build rewrites only the files whose bytes change, and it removes a week file once no event falls in that week. It refuses an output folder inside the events folder, because the next build would read its own Markdown output back as events. `timeline build --dry-run` lists what a build would change and writes nothing.
+
 | File | What it holds |
 | --- | --- |
 | `timeline.json` | Every dated event, newest first. |
@@ -98,7 +100,7 @@ The `summary` in the list is that body cut to 320 characters, with `...` at the 
 
 The command sorts events newest first by date, then by time, where an event with a time comes before an untimed event on the same day, and then by id in reverse order as a tiebreak. The `id` is the file name without `.md`.
 
-`timeline.json` holds a version number, the date of the newest event, the count and the events:
+`timeline.json` holds a version number, the date of the newest event, the count and the events. This is the first entry for the sample files, built without display names:
 
 ```json
 {
@@ -113,10 +115,12 @@ The command sorts events newest first by date, then by time, where an event with
       "time": "09:15",
       "channel": "other",
       "people": "Cara Lim (CARA)",
-      "actors": ["CARA"],
+      "actors": [
+        "CARA"
+      ],
       "path": "new-year/2027-01-01-holiday-note.md",
       "draft": false,
-      "summary": "Cara wrote down who covers the project while the team is on leave. ..."
+      "summary": "Cara wrote down who covers the project while the team is on leave.\n\n## Exact words\n\n\"Ana covers the first week and Ben the second.\""
     }
   ]
 }
@@ -144,12 +148,12 @@ The command sorts events newest first by date, then by time, where an event with
 ```markdown
 | date | time | title | channel | actors | path |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 | | Second workshop planning | call | Ana Ruiz, Cara Lim | 2026-12-04-workshop.md |
+| 2026-12-04 |  | Second workshop planning | call | Ana Ruiz, Cara Lim | 2026-12-04-workshop.md |
 ```
 
 The `actors` column shows display names separated by commas, and an empty cell means the event has no value there. A `|` inside a value is written as `\|`, so it does not break the table.
 
-Each Markdown file starts with a front block. In a week file, `week` is the ISO week, and `updated` is the day of the newest event in that week rather than the day the command ran, which keeps the output the same from one run to the next:
+Each Markdown file starts with a front block. In `timeline.md` it holds `updated`, the day of the newest event, and `count`. In a week file, `week` is the ISO week, and `updated` is the day of the newest event in that week rather than the day the command ran, which keeps the output the same from one run to the next:
 
 ```markdown
 ---

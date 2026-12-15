@@ -51,3 +51,60 @@ func TestHelpListsCommands(t *testing.T) {
 		t.Fatalf("exit %d, output %q", code, out)
 	}
 }
+
+const sampleEvents = "../../testdata/samples/events"
+
+func TestBuildThenCheck(t *testing.T) {
+	out := t.TempDir()
+	if code, _, errOut := run(t, "build", "--events", sampleEvents, "--out", out); code != exitOK {
+		t.Fatalf("build exit %d: %s", code, errOut)
+	}
+	code, stdout, _ := run(t, "build", "--check", "--events", sampleEvents, "--out", out)
+	if code != exitOK || !strings.Contains(stdout, "Up to date") {
+		t.Fatalf("check exit %d: %s", code, stdout)
+	}
+	code, stdout, _ = run(t, "build", "--check", "--events", sampleEvents, "--out", out, "--actors", "../../testdata/samples/actors.yaml")
+	if code != exitError || !strings.Contains(stdout, "Stale") {
+		t.Fatalf("check with names should be stale, exit %d: %s", code, stdout)
+	}
+}
+
+func TestBuildDryRunWritesNothing(t *testing.T) {
+	out := t.TempDir() + "/out"
+	code, stdout, _ := run(t, "build", "--dry-run", "--events", sampleEvents, "--out", out)
+	if code != exitOK || !strings.Contains(stdout, "Would write") {
+		t.Fatalf("exit %d: %s", code, stdout)
+	}
+}
+
+func TestBuildNeedsItsFlags(t *testing.T) {
+	for _, args := range [][]string{
+		{"build", "--events", sampleEvents},
+		{"build", "--out", t.TempDir()},
+		{"build", "--check", "--dry-run", "--events", sampleEvents, "--out", t.TempDir()},
+		{"validate"},
+		{"build", "--nope"},
+	} {
+		if code, _, _ := run(t, args...); code != exitUsage {
+			t.Errorf("%v: exit %d, want %d", args, code, exitUsage)
+		}
+	}
+}
+
+func TestValidateReportsProblems(t *testing.T) {
+	code, stdout, _ := run(t, "validate", "--events", "../../testdata/invalid/events")
+	if code != exitError || !strings.Contains(stdout, "no-date.md: no date") {
+		t.Fatalf("exit %d: %s", code, stdout)
+	}
+	code, stdout, _ = run(t, "validate", "--events", sampleEvents)
+	if code != exitOK || !strings.Contains(stdout, "All 5 event file(s)") {
+		t.Fatalf("exit %d: %s", code, stdout)
+	}
+}
+
+func TestBuildNamesUndatedFiles(t *testing.T) {
+	code, _, errOut := run(t, "build", "--events", "../../testdata/invalid/events", "--out", t.TempDir())
+	if code != exitOK || !strings.Contains(errOut, "Left out 2 file(s) with no date") {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+}

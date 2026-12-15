@@ -58,7 +58,7 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 		return usageError{msg: err.Error()}
 	})
 	root.CompletionOptions.DisableDefaultCmd = true
-	root.AddCommand(newVersionCmd())
+	root.AddCommand(newBuildCmd(), newValidateCmd(), newVersionCmd())
 	return root
 }
 

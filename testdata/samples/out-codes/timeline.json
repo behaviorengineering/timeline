@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "updated": "2027-01-01",
+  "count": 5,
+  "events": [
+    {
+      "id": "2027-01-01-holiday-note",
+      "title": "Holiday cover note",
+      "date": "2027-01-01",
+      "time": "09:15",
+      "channel": "other",
+      "people": "Cara Lim (CARA)",
+      "actors": [
+        "CARA"
+      ],
+      "path": "new-year/2027-01-01-holiday-note.md",
+      "draft": false,
+      "summary": "Cara wrote down who covers the project while the team is on leave.\n\n## Exact words\n\n\"Ana covers the first week and Ben the second.\""
+    },
+    {
+      "id": "2026-12-07-design-review",
+      "title": "Design review",
+      "date": "2026-12-07",
+      "channel": "slack",
+      "people": "ANA, BEN, CARA",
+      "actors": [
+        "ANA",
+        "BEN",
+        "CARA"
+      ],
+      "path": "2026-12-07-design-review.md",
+      "draft": false,
+      "summary": "Cara posted the review notes in the project channel.\n\n## Why it matters\n\nThe notes settle which design goes to the second workshop."
+    },
+    {
+      "id": "2026-12-04-workshop",
+      "title": "Second workshop planning",
+      "date": "2026-12-04",
+      "channel": "call",
+      "people": "Ana Ruiz (ANA), CARA",
+      "actors": [
+        "ANA",
+        "CARA"
+      ],
+      "patterns": [
+        "workshop"
+      ],
+      "path": "2026-12-04-workshop.md",
+      "draft": true,
+      "summary": "Ana and Cara met online to plan the second workshop."
+    },
+    {
+      "id": "2026-12-02-budget-email",
+      "title": "Budget question by email",
+      "date": "2026-12-02",
+      "time": "14:30",
+      "channel": "email",
+      "people": "BEN, CARA",
+      "actors": [
+        "BEN",
+        "CARA"
+      ],
+      "path": "2026-12-02-budget-email.md",
+      "draft": false,
+      "summary": "Ben emailed Cara to ask whether the travel budget covers the second workshop."
+    },
+    {
+      "id": "2026-11-30-kickoff",
+      "title": "Project kickoff with the design team",
+      "date": "2026-11-30",
+      "time": "10:00",
+      "channel": "meeting",
+      "people": "Ana Ruiz (ANA), Ben Okafor (BEN)",
+      "actors": [
+        "ANA",
+        "BEN"
+      ],
+      "patterns": [
+        "planning"
+      ],
+      "description": "First meeting of the project.",
+      "path": "2026-11-30-kickoff.md",
+      "draft": false,
+      "summary": "Ana opened the project and Ben walked the team through the first designs."
+    }
+  ]
+}

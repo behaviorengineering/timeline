@@ -18,8 +18,21 @@ Documentation for agents
   docs/format.md
 
 Read-only
-  version   Print the release version
-  help      Print every command and flag
+  validate --events DIR             Report files that break the format
+  build --check --events DIR --out DIR
+                                    Exit 1 when the outputs on disk are stale
+  build --dry-run --events DIR --out DIR
+                                    List the files a build would change
+  version                           Print the release version
+  help                              Print every command and flag
+
+Writes files
+  build --events DIR --out DIR      Write the list, week files and index into --out
+
+Automation rules
+  build writes only inside --out and never changes the event files.
+  The same events, --zone and --actors always give the same bytes.
+  No command prompts, so every command runs headless.
 
 Full command list: timeline help
 `

@@ -33,13 +33,22 @@ Ana opened the project and Ben walked the team through the first designs.
 
 ## Every event needs a date
 
-The command takes the date from the `Date:` line when the file has one, and otherwise from a `YYYY-MM-DD` prefix on the file name, such as `2026-12-07-design-review.md`. A weekday in brackets after the date is allowed and ignored.
+The command takes the date from the `Date:` line when the file has one, and otherwise from a `YYYY-MM-DD` prefix on the file name, such as `2026-12-07-design-review.md`. A weekday in brackets after the date is allowed, and the build ignores it.
 
 A file with neither is an error. The `validate` command reports it and exits non-zero, while `build` leaves the file out of the list and names it on standard error, so one unfinished note does not stop a build. A `Date:` line that names a day the calendar does not have, such as `2026-02-30`, is also an error for `validate`.
 
 The `Time:` line adds a wall-clock time to the date, and the command reads it only when a `Date:` line comes before it. It accepts `14:30`, `2:30 PM`, `2PM` and a range such as `11:00 AM - 11:25 AM`, where it keeps the start.
 
 Dates and times are wall-clock values in one time zone. The zone is UTC unless the caller names another, such as `--zone Australia/Sydney`, and the command uses it to decide which day and which ISO week an event falls in.
+
+## Dates in a file must agree with each other
+
+`validate` checks two things that a reader would otherwise have to check by hand.
+
+- **A weekday must match its date.** Anywhere in the file, a date followed by a weekday in brackets, such as `2026-12-04 (Friday)`, must name the day the calendar gives that date. Full names and short forms such as `Fri`, `Tue` and `Thurs` count, in any case. A note after a comma, hyphen, semicolon or dash inside the brackets is ignored, as in `(Wed, screenshots)`. Brackets that do not start with a day name, such as `(approx)`, are not checked.
+- **A dated file name must match the header.** When the file name starts with a date and the header (everything before `## What happened`) names any date, one of these must hold: the header names the file's date, names a range that holds it (`2026-12-01 to 2026-12-05`, or the two dates joined by a dash), says `corrected date`, or carries a note about the file name, such as `File name: kept for old links`. A header that names no date is fine, because the file then takes its date from its name.
+
+`build` does not run these checks, so a wrong weekday never stops a build.
 
 ## The command reads these fields, and every one is optional
 
@@ -179,4 +188,4 @@ An ISO week belongs to the year that holds its Thursday, so `2027-01-01` falls i
 
 ## The validate command checks files against this page
 
-`timeline validate --events DIR` reads the same files as `build` and reports each file that breaks this page, one line per problem with the file's path. It reports a missing date, a `Date:` line that is not a real day, and a front block that is not valid YAML. It exits non-zero when it finds a problem and writes nothing.
+`timeline validate --events DIR` reads the same files as `build` and reports each file that breaks this page, one line per problem with the file's path. It reports a missing date, a `Date:` line that is not a real day, a weekday that does not match its date, a file name whose date the header does not support, and a front block that is not valid YAML. It exits non-zero when it finds a problem and writes nothing.

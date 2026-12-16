@@ -108,6 +108,7 @@ func Parse(path string, raw []byte, opts Options) *Event {
 	}
 	ev.scanLines(rest, opts.Location, codes)
 	ev.finish(rest, opts, codes)
+	ev.checkDates(string(raw))
 	return ev
 }
 

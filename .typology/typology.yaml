@@ -1,0 +1,60 @@
+id: timeline
+scope:
+    modules:
+        - .
+slices:
+    - id: cli
+      objective: Wire the Cobra commands to the library, with no timeline logic of its own.
+      owns:
+        - id: internal-cli
+          path: internal/cli
+          layer: domain
+    - id: pkg
+      objective: Parse dated event files and build the newest-first list, the ISO-week files and the index.
+      owns:
+        - id: pkg-event
+          path: pkg/event
+          layer: domain
+        - id: pkg-eventdate
+          path: pkg/eventdate
+          layer: domain
+        - id: pkg-timeline
+          path: pkg/timeline
+          layer: domain
+        - id: pkg-timelineerr
+          path: pkg/timelineerr
+          layer: domain
+    - id: timeline
+      objective: Ship the timeline command as the entry point.
+      surfaces:
+        - id: timeline-cli
+          kind: cli
+          components:
+            - id: cmd-timeline
+              path: cmd/timeline
+sliceBindings:
+    - from: timeline
+      to: cli
+      kind: reads
+    - from: cli
+      to: pkg
+      kind: reads
+componentBindings:
+    - from: pkg-eventdate
+      to: pkg-timelineerr
+      rule: reads
+    - from: pkg-timeline
+      to: pkg-event
+      rule: reads
+    - from: pkg-timeline
+      to: pkg-eventdate
+      rule: reads
+    - from: pkg-timeline
+      to: pkg-timelineerr
+      rule: reads
+    - from: pkg-event
+      to: pkg-eventdate
+      rule: reads
+    - from: pkg-event
+      to: pkg-timelineerr
+      rule: reads

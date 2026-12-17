@@ -44,3 +44,6 @@ jobs:
 
       - name: go build
         run: go build ./...
+
+      - name: Architecture check
+        run: go run github.com/behaviorengineering/typology/cmd/typology@v0.2.27 validate .

@@ -1,4 +1,4 @@
-.PHONY: help format lint vet test build hooks-install
+.PHONY: help format lint vet test build architecture hooks-install
 
 .DEFAULT_GOAL := help
 
@@ -19,6 +19,9 @@ test: ## Run the tests with the race detector
 
 build: ## Build the timeline command into bin/
 	go build -o bin/timeline ./cmd/timeline
+
+architecture: ## Check the package layout against .typology/typology.yaml
+	go run github.com/behaviorengineering/typology/cmd/typology@v0.2.27 validate .
 
 hooks-install: ## Install the Lefthook git hooks
 	@command -v lefthook >/dev/null 2>&1 || { \

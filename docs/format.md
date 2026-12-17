@@ -188,4 +188,14 @@ An ISO week belongs to the year that holds its Thursday, so `2027-01-01` falls i
 
 ## The validate command checks files against this page
 
-`timeline validate --events DIR` reads the same files as `build` and reports each file that breaks this page, one line per problem with the file's path. It reports a missing date, a `Date:` line that is not a real day, a weekday that does not match its date, a file name whose date the header does not support, and a front block that is not valid YAML. It exits non-zero when it finds a problem and writes nothing.
+`timeline validate --events DIR` reads the same files as `build` and reports each file that breaks this page, one line per problem with the file's path. It reports a missing date, a `Date:` line that is not a real day, a weekday that does not match its date, a file name whose date the header does not support, and a front block that is not valid YAML. It exits non-zero when it finds a problem that is not a known todo, and writes nothing.
+
+## A file can mark its problems as a known todo
+
+A file whose problems cannot be fixed yet can carry one comment anywhere in the file:
+
+```
+<!-- timeline-validate: todo, the date is in the scanned original -->
+```
+
+`validate` still lists every problem in that file, each with the reason, and labels it a known todo. Known todos do not make `validate` exit non-zero. A mark with no reason after `todo` does not count, so the file's problems still fail. The comment works even when the front block is the broken part, and `build` ignores it.

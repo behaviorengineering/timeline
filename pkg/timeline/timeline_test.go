@@ -294,3 +294,34 @@ func TestLoadNamesAndZoneErrors(t *testing.T) {
 		t.Errorf("empty zone gave %v %v", loc, err)
 	}
 }
+
+func TestValidateKnownTodo(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("marked.md", "# Event\n\n<!-- timeline-validate: todo, the date is in the scanned original -->\nNo date line here.\n")
+	write("bare-mark.md", "# Event\n\n<!-- timeline-validate: todo -->\nNo date line here.\n")
+	write("plain.md", "# Event\n\nNo date line here.\n")
+
+	problems, _, err := Validate(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]Problem{}
+	for _, p := range problems {
+		got[p.Path] = p
+	}
+	if m := got["marked.md"]; !m.Todo || m.Reason != "the date is in the scanned original" {
+		t.Errorf("a mark with a reason should make a known todo, got %+v", m)
+	}
+	if got["bare-mark.md"].Todo {
+		t.Errorf("a mark without a reason must still fail")
+	}
+	if got["plain.md"].Todo {
+		t.Errorf("an unmarked file must still fail")
+	}
+}

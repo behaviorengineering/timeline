@@ -181,6 +181,10 @@ type Problem struct {
 	// Path is the file's path inside the events folder.
 	Path    string
 	Message string
+	// Todo is true when the file carries a known-todo mark with a reason. The problem is then reported but does not fail.
+	Todo bool
+	// Reason is the text of the known-todo mark.
+	Reason string
 }
 
 // Validate reads the event files in dir and returns every problem, ordered by path. It writes nothing.
@@ -191,8 +195,12 @@ func Validate(dir string, opts Options) ([]Problem, int, error) {
 	}
 	var problems []Problem
 	for _, ev := range list.Files {
+		if len(ev.Problems) == 0 {
+			continue
+		}
+		reason, todo := knownTodo(ev.Path)
 		for _, msg := range ev.Problems {
-			problems = append(problems, Problem{Path: relPath(dir, ev.Path), Message: msg})
+			problems = append(problems, Problem{Path: relPath(dir, ev.Path), Message: msg, Todo: todo, Reason: reason})
 		}
 	}
 	sort.SliceStable(problems, func(i, j int) bool { return problems[i].Path < problems[j].Path })

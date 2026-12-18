@@ -152,11 +152,22 @@ func newValidateCmd() *cobra.Command {
 				return err
 			}
 			w := cmd.OutOrStdout()
+			failing, todos := 0, 0
 			for _, p := range problems {
+				if p.Todo {
+					todos++
+					writeln(w, p.Path+": known todo ("+p.Reason+"): "+p.Message)
+					continue
+				}
+				failing++
 				writeln(w, p.Path+": "+p.Message)
 			}
-			if len(problems) > 0 {
-				return errProblems{n: len(problems)}
+			if failing > 0 {
+				return errProblems{n: failing}
+			}
+			if todos > 0 {
+				writeln(w, fmt.Sprintf("No failures in %d event file(s); %d known todo(s) remain.", n, todos))
+				return nil
 			}
 			writeln(w, fmt.Sprintf("All %d event file(s) follow the format.", n))
 			return nil

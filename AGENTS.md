@@ -25,3 +25,11 @@ Run `make format lint vet test`. Lefthook refuses commits on `main` and formats 
 ## Release
 
 Each releasable merge to `main` tags the next patch version through `scripts/auto-patch-decide.sh`. Tag minor and major versions by hand. Consumers pin the `go.mod` require and the submodule gitlink to the same tag.
+
+## SonarCloud
+
+This repository is scanned by SonarCloud. The SonarCloud organization is `behaviorengineering`. The project key is `behaviorengineering_timeline`.
+
+SonarCloud uses Autoscan (automatic analysis) on `main` and on pull requests. The quality gate requires new-code security rating A.
+
+This repository has no `providers/switchyard` submodule, so the Switchyard `sonar.exclusions` entry does not apply.
